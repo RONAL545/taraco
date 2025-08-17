@@ -1,0 +1,192 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getCursos } from '../lib/strapi.js';
+
+// Obtener cursos desde Strapi
+const cursosResponse = await getCursos();
+const cursos = cursosResponse?.data || [];
+
+console.log('🔍 Cursos obtenidos:', cursos);
+---
+
+<Layout title="Programas - CENFORP">
+  <main class="min-h-screen">
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-r from-green-600 to-green-800 text-white py-20">
+      <div class="container mx-auto px-4 text-center">
+        <h1 class="text-5xl font-bold mb-4">Nuestros Programas</h1>
+        <p class="text-xl">Formación técnica de calidad para tu futuro profesional</p>
+      </div>
+    </section>
+
+    <!-- Cursos Section -->
+    <section class="py-16">
+      <div class="container mx-auto px-4">
+        <!-- Filtros por modalidad -->
+        <div class="flex justify-center mb-12">
+          <div class="bg-white rounded-lg shadow-lg p-2 flex gap-2">
+            <button class="px-6 py-2 rounded-md bg-blue-600 text-white font-medium">Todos</button>
+            <button class="px-6 py-2 rounded-md text-gray-600 hover:bg-gray-100">Anuales</button>
+            <button class="px-6 py-2 rounded-md text-gray-600 hover:bg-gray-100">Modulares</button>
+          </div>
+        </div>
+
+        <!-- Lista de Cursos -->
+        {cursos.length > 0 ? (
+          <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {cursos.map((curso) => {
+              const { nombre, descripcion, duracion, precio, modalidad, imagen } = curso;
+              
+              // Convertir descripción de Rich Text a texto plano
+              const descripcionTexto = Array.isArray(descripcion) 
+                ? descripcion.map(block => 
+                    block.children?.map(child => child.text).join('') || ''
+                  ).join(' ')
+                : descripcion || 'Descripción no disponible';
+              
+              // URL de la imagen
+              const imagenUrl = imagen?.url ? `http://localhost:1337${imagen.url}` : null;
+              return (
+                <div class="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+                  <!-- Imagen del curso -->
+                  {imagenUrl && (
+                    <div class="h-48 bg-gray-200 overflow-hidden">
+                      <img 
+                        src={imagenUrl} 
+                        alt={nombre}
+                        class="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
+                  
+                  <!-- Header del curso -->
+                  <div class="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-6">
+                    <div class="flex justify-between items-start mb-4">
+                      <span class={`px-3 py-1 rounded-full text-xs font-medium ${
+                        modalidad === 'Anual' ? 'bg-green-500' : 'bg-orange-500'
+                      }`}>
+                        {modalidad}
+                      </span>
+                      <span class="text-xl font-bold">S/ {precio}</span>
+                    </div>
+                    <h3 class="text-xl font-bold leading-tight">{nombre}</h3>
+                  </div>
+
+                  <!-- Contenido del curso -->
+                  <div class="p-6">
+                    <p class="text-gray-600 mb-4 leading-relaxed">{descripcionTexto}</p>
+                    
+                    <div class="flex items-center justify-between mb-6">
+                      <div class="flex items-center text-gray-500">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span class="font-medium">{duracion}</span>
+                      </div>
+                    </div>
+
+                    <!-- Características -->
+                    <div class="space-y-2 mb-6">
+                      <div class="flex items-center text-sm text-gray-600">
+                        <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                        </svg>
+                        Certificación oficial
+                      </div>
+                      <div class="flex items-center text-sm text-gray-600">
+                        <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                        </svg>
+                        Prácticas profesionales
+                      </div>
+                      <div class="flex items-center text-sm text-gray-600">
+                        <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                        </svg>
+                        Bolsa de trabajo
+                      </div>
+                    </div>
+
+                    <!-- Botones de acción -->
+                    <div class="flex gap-3">
+                      <button class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition-colors font-medium">
+                        Más información
+                      </button>
+                      <button class="px-4 py-2 border border-blue-600 text-blue-600 rounded-md hover:bg-blue-50 transition-colors">
+                        Inscribirse
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div class="text-center py-12">
+            <div class="bg-gray-100 rounded-lg p-8 max-w-md mx-auto">
+              <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+              </svg>
+              <h3 class="text-xl font-semibold text-gray-600 mb-2">No hay cursos disponibles</h3>
+              <p class="text-gray-500">Los cursos se están actualizando. Vuelve pronto.</p>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+
+    <!-- Servicios Adicionales -->
+    <section class="bg-gray-50 py-16">
+      <div class="container mx-auto px-4">
+        <h2 class="text-3xl font-bold text-center text-gray-800 mb-12">Servicios Adicionales</h2>
+        
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <!-- Dormitorios -->
+          <div class="bg-white rounded-lg shadow-lg p-6 text-center">
+            <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 21v-4a2 2 0 012-2h4a2 2 0 012 2v4"></path>
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold mb-2">Dormitorios</h3>
+            <p class="text-gray-600 text-sm">Alojamiento cómodo y seguro para estudiantes foráneos</p>
+          </div>
+
+          <!-- Comedor -->
+          <div class="bg-white rounded-lg shadow-lg p-6 text-center">
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4"></path>
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold mb-2">Comedor</h3>
+            <p class="text-gray-600 text-sm">Alimentación balanceada y nutritiva durante tu formación</p>
+          </div>
+
+          <!-- Biblioteca -->
+          <div class="bg-white rounded-lg shadow-lg p-6 text-center">
+            <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold mb-2">Biblioteca</h3>
+            <p class="text-gray-600 text-sm">Recursos académicos y espacios de estudio</p>
+          </div>
+
+          <!-- Laboratorios -->
+          <div class="bg-white rounded-lg shadow-lg p-6 text-center">
+            <div class="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <svg class="w-8 h-8 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold mb-2">Laboratorios</h3>
+            <p class="text-gray-600 text-sm">Equipos modernos para práticas especializadas</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</Layout>

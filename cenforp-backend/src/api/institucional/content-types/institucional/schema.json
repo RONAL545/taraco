@@ -1,0 +1,27 @@
+{
+  "kind": "singleType",
+  "collectionName": "institucionals",
+  "info": {
+    "singularName": "institucional",
+    "pluralName": "institucionals",
+    "displayName": "Institucional "
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "mision": {
+      "type": "blocks"
+    },
+    "vision": {
+      "type": "blocks"
+    },
+    "valores": {
+      "type": "blocks"
+    },
+    "historia": {
+      "type": "blocks"
+    }
+  }
+}
